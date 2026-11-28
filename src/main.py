@@ -2,24 +2,35 @@
 
 import requests
 
-def get_points(player_id, season):
-    
-    url = f"https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/{player_id}/stats"
-    response = requests.get(url)
-    data = response.json()
 
-    for category in data["categories"]:
+def get_season_row(player_id, season):
+    url = f"https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/{player_id}/stats"
+    data = requests.get(url).json()
+
+    for category in data.get("categories", []):
         if category["name"] == "averages":
-            pts_index = category["labels"].index("PTS")
-            for row in category["statistics"]:
-                if row["season"]["year"] == season:
-                    return row["stats"][pts_index]
+            rows = [row for row in category["statistics"] if row["season"]["year"] == season]
+            if len(rows) == 0:
+                return None
+
+            chosen = rows[0]
+            team = chosen.get("teamSlug", "").replace("-", " ").title()
+            for row in rows:
+                if "Totals" in row.get("teamSlug", ""):
+                    chosen = row
+                    team = "Multiple teams"
+
+            return {
+                "team": team,
+                "position": chosen.get("position", "?"),
+                "stats": dict(zip(category["labels"], chosen["stats"])),
+            }
     return None
 
-def search_players(name):
 
+def search_players(name, season):
     url = "https://site.web.api.espn.com/apis/search/v2"
-    response = requests.get(url, params={"query": name, "limit": 10})
+    response = requests.get(url, params={"query": name, "limit": 25})
     data = response.json()
 
     players = []
@@ -28,28 +39,42 @@ def search_players(name):
             for item in group["contents"]:
                 if "l:46" in item["uid"]:
                     player_id = item["uid"].split("a:")[1]
-                    players.append((item["displayName"], player_id))
+                    player = get_season_row(player_id, season)
+                    if player is not None:
+                        player["name"] = item["displayName"]
+                        players.append(player)
     return players
 
 
-def choose_player(name):
-
-    players = search_players(name)
+def choose_player(name, season):
+    players = search_players(name, season)
     if len(players) == 0:
-        print("No NBA players found for", name)
+        print("No NBA players named", name, "played in that season. Try the full name.")
         return None
 
-    for i, (display_name, player_id) in enumerate(players):
-        print(i + 1, display_name)
+    for i, player in enumerate(players):
+        print(i + 1, player["name"], player["position"], player["team"])
 
     while True:
         choice = input("Pick a number: ")
         if choice.isdigit() and 1 <= int(choice) <= len(players):
-            return players[int(choice) - 1][1]
+            return players[int(choice) - 1]
         print("Please enter a number from the list.")
 
 
-name = input("Player name: ")
-player_id = choose_player(name)
-if player_id is not None:
-    print(get_points(player_id, 2025))
+def ask_for_player(label, season):
+    while True:
+        name = input(label)
+        player = choose_player(name, season)
+        if player is not None:
+            return player
+
+
+season_text = input("Season (example 2024-25): ")
+season = int(season_text[:4]) + 1
+
+player1 = ask_for_player("First player: ", season)
+player2 = ask_for_player("Second player: ", season)
+
+print(player1["name"], player1["stats"]["PTS"])
+print(player2["name"], player2["stats"]["PTS"])
