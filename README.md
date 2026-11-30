@@ -8,13 +8,13 @@ I have followed the NBA my whole life, and debates about who is the greatest of 
 
 ## How It Works
 
-I am building a Python command line program that lets you enter two NBA players and a season and prints their key stats side by side. It also calculates an overall score for each player from a weighted formula, so debates can be settled with clear, consistent numbers.
+I am building a Python command line program that lets you enter two NBA players, each with their own season, and prints their stats side by side. That means you can compare two different players or the same player in two different seasons. It also calculates an overall score for each player from a weighted formula, so debates can be settled with clear, consistent numbers.
 
 The MVP includes:
 
-- Searching ESPN by player name, then letting the user pick from a list that shows each player's position and team for the chosen season
-- Requesting season stats from ESPN's public NBA endpoints, which needs no API key
-- Printing points, rebounds, assists, and shooting percentages side by side
+- Asking for a season and a player name for each of the two players, then letting the user pick from a list that shows each match's position and team for that season
+- Requesting season stats from ESPN's public NBA endpoints, which need no API key
+- Printing every stat the two players share, with the main box score stats first
 - Calculating a weighted overall score and showing which player scores higher
 
 ![System diagram](docs/diagram.png)
@@ -24,9 +24,9 @@ The planning documents are in the `docs/` folder: the [Eisenhower matrix](docs/E
 ## Tech Stack
 
 - **Language:** Python
-- **requests:** Sends the HTTP calls to ESPN and returns the JSON response
-- **json:** Reads the data ESPN sends back into Python dictionaries
-- **Data source:** ESPN's public NBA endpoints, which needs no API key
+- **requests:** Sends the HTTP calls to ESPN and turns the JSON response into Python dictionaries
+- **datetime:** Checks that a season the user types is not in the future
+- **Data source:** ESPN's public NBA endpoints, which needs no API key. These endpoints are unofficial and could change
 - **curl:** Used in the terminal to test the endpoints before writing any code
 - **Git and GitHub:** Version control for the project, with a commit history that follows my build plan
 
@@ -36,3 +36,5 @@ The planning documents are in the `docs/` folder: the [Eisenhower matrix](docs/E
 - [ ] Percentile rankings against the rest of the league
 - [ ] Playoff stats and advanced metrics such as PER
 - [ ] Saving ESPN responses to a local file so repeat lookups make fewer requests
+- [ ] Plus/minus per game in the score (ESPN only has it for recent seasons)
+- [ ] Search by last name only, which ESPN's search can't do reliably yet
