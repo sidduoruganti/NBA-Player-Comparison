@@ -17,6 +17,8 @@ The MVP includes:
 - Printing every stat the two players share, with the main box score stats first
 - Calculating a weighted overall score and showing which player scores higher
 
+Responses from ESPN are saved to a local cache file, so looking up the same player or search again is instant and makes no new requests.
+
 ![System diagram](docs/diagram.png)
 
 The planning documents are in the `docs/` folder: the [Eisenhower matrix](docs/Eisenhower%20Matrix.pdf) and the system diagram source file, [diagram.drawio.xml](docs/diagram.drawio.xml).
@@ -25,16 +27,18 @@ The planning documents are in the `docs/` folder: the [Eisenhower matrix](docs/E
 
 - **Language:** Python
 - **requests:** Sends the HTTP calls to ESPN and turns the JSON response into Python dictionaries
+- **json:** Saves ESPN responses to a local cache file so repeat lookups are faster
+- **os:** Checks whether the cache file already exists
 - **datetime:** Checks that a season the user types is not in the future
-- **Data source:** ESPN's public NBA endpoints, which needs no API key. These endpoints are unofficial and could change
+- **Data source:** ESPN's public NBA endpoints, which need no API key. These endpoints are unofficial and could change
 - **curl:** Used in the terminal to test the endpoints before writing any code
 - **Git and GitHub:** Version control for the project, with a commit history that follows my build plan
 
 ## Roadmap
 
+- [x] Saving ESPN responses to a local file so repeat lookups make fewer requests
 - [ ] Career-wide overall score across all seasons
 - [ ] Percentile rankings against the rest of the league
 - [ ] Playoff stats and advanced metrics such as PER
-- [ ] Saving ESPN responses to a local file so repeat lookups make fewer requests
 - [ ] Plus/minus per game in the score (ESPN only has it for recent seasons)
 - [ ] Search by last name only, which ESPN's search can't do reliably yet
