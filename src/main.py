@@ -252,27 +252,34 @@ def print_comparison(p1, p2, score1, score2):
     print_row("SCORE", str(round(score1, 1)), str(round(score2, 1)), width)
 
 
-player1 = ask_for_player("Player 1")
-player2 = ask_for_player("Player 2")
+# keep comparing until the user says no
+while True:
+    player1 = ask_for_player("Player 1")
+    player2 = ask_for_player("Player 2")
 
-labels = stats_in_score(player1, player2)
-score1 = overall_score(player1, labels)
-score2 = overall_score(player2, labels)
-print_comparison(player1, player2, score1, score2)
+    labels = stats_in_score(player1, player2)
+    score1 = overall_score(player1, labels)
+    score2 = overall_score(player2, labels)
+    print_comparison(player1, player2, score1, score2)
 
-print()
-print("Counted in score:", ", ".join(labels))
-skipped = []
-for label in WEIGHTS:
-    if label not in labels:
-        skipped.append(label)
-if len(skipped) > 0:
-    print("Not counted (not recorded for both seasons):", ", ".join(skipped))
+    print()
+    print("Counted in score:", ", ".join(labels))
+    skipped = []
+    for label in WEIGHTS:
+        if label not in labels:
+            skipped.append(label)
+    if len(skipped) > 0:
+        print("Not counted (not recorded for both seasons):", ", ".join(skipped))
 
-print()
-if score1 > score2:
-    print(player_label(player1), "has the higher overall score.")
-elif score2 > score1:
-    print(player_label(player2), "has the higher overall score.")
-else:
-    print("The two scores are tied.")
+    print()
+    if score1 > score2:
+        print(player_label(player1), "has the higher overall score.")
+    elif score2 > score1:
+        print(player_label(player2), "has the higher overall score.")
+    else:
+        print("The two scores are tied.")
+
+    print()
+    again = input("Compare another pair? (y/n): ").strip().lower()
+    if again != "y" and again != "yes":
+        break
