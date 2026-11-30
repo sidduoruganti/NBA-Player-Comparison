@@ -97,11 +97,14 @@ Stephen Curry (2015-16) has the higher overall score.
 
 The first lookup for a player takes a few seconds. After that, the response is saved in cache.json and repeat lookups are instant
 
+After each comparison, the program asks if you want to compare another pair, so you can keep going without restarting.
+
 ## Roadmap
 
+- [x] Compare another pair of players without restarting the program
 - [x] Saving ESPN responses to a local file so repeat lookups make fewer requests
 - [ ] Career-wide overall score across all seasons
 - [ ] Percentile rankings against the rest of the league
 - [ ] Playoff stats and advanced metrics such as PER
-- [ ] Plus/minus per game in the score (ESPN only has it for recent seasons)
+- [ ] Plus/minus per game in the score
 - [ ] Search by last name only, which ESPN's search can't do reliably yet
