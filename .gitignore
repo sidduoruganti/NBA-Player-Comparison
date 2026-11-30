@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local cache of ESPN responses
+cache.json
+
+# macOS
+.DS_Store

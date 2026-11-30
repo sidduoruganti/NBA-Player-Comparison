@@ -1,7 +1,11 @@
 # NBA Player Comparison: Compares two players stats and scores each one for a specific season
 
 import datetime
+import json
+import os
 import requests
+
+CACHE_FILE = "cache.json"
 
 WEIGHTS = {
     "PTS": 1.25,
@@ -19,6 +23,37 @@ FIRST_YEAR = {"STL": 1974, "BLK": 1974, "TO": 1978}
 
 TABLE_ORDER = ["GP", "GS", "MIN", "PTS", "REB", "AST", "STL", "BLK",
                "FG", "FG%", "3PT", "3P%", "FT", "FT%", "OR", "DR", "PF", "TO", "TS%"]
+
+
+def load_cache():
+    if not os.path.exists(CACHE_FILE):
+        return {}
+    try:
+        with open(CACHE_FILE) as file:
+            return json.load(file)
+    except ValueError:
+        return {}
+
+
+def save_cache():
+    with open(CACHE_FILE, "w") as file:
+        json.dump(cache, file)
+
+
+def get_json(url, params=None):
+    key = url + str(params)
+    if key in cache:
+        return cache[key]
+
+    response = requests.get(url, params=params)
+    data = response.json()
+    if response.status_code == 200:
+        cache[key] = data
+        save_cache()
+    return data
+
+
+cache = load_cache()
 
 
 def split_made_attempted(text):
@@ -42,7 +77,7 @@ def true_shooting(stats):
 
 def get_season_row(player_id, season):
     url = f"https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/{player_id}/stats"
-    data = requests.get(url).json()
+    data = get_json(url)
 
     for category in data.get("categories", []):
         if category["name"] == "averages":
@@ -77,8 +112,7 @@ def get_season_row(player_id, season):
 
 def search_players(name, season):
     url = "https://site.web.api.espn.com/apis/search/v2"
-    response = requests.get(url, params={"query": name, "limit": 25})
-    data = response.json()
+    data = get_json(url, {"query": name, "limit": 25})
 
     players = []
     found = 0
